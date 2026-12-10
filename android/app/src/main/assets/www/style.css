@@ -2896,4 +2896,14 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 @keyframes cp-wave { 0% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
 @keyframes cp-hop { 0% { transform: translateY(0); } 20% { transform: translateY(-2px); } 45% { transform: translateY(-3px); } 70% { transform: translateY(-1px); } 90% { transform: translateY(0); } }
 @keyframes cp-zz { 0% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+/* walking: faces where it goes, quick steps, eyes a pixel ahead; sitting: legs tucked in under the body */
+#companion .cp-body { transition: transform .15s steps(1); }
+#companion.face-left .cp-body { transform: scaleX(-1); }
+#companion.walking .cp-bob { animation: cp-bob .36s steps(1) infinite; }
+#companion.walking .cp-legs-a { animation: cp-step .36s steps(1) infinite; }
+#companion.walking .cp-legs-b { animation: cp-step .36s steps(1) .18s infinite; }
+#companion.walking .cp-look { transform: translateX(1px); }
+#companion.sitting .cp-legs-a, #companion.sitting .cp-legs-b { visibility: hidden; }
+#companion.sitting .cp-bob { animation: none; transform: translateY(2px); }
+#companion.sitting.talking .cp-bob { animation: none; }
 @media (prefers-reduced-motion: reduce) { #companion * { animation: none !important; } }
