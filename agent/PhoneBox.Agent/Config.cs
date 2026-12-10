@@ -315,6 +315,11 @@ public sealed class NightConfig
     public string End { get; set; } = "07:30";
     public double Brightness { get; set; } = 0.02;
     /// <summary>
+    /// With a light sensor, the night screen (and AOD) follows the room: <see cref="Brightness"/> in the dark, brighter
+    /// and with lighter text in a lit room, so it can be read by day without dazzling at night.
+    /// </summary>
+    public bool FollowLight { get; set; }
+    /// <summary>
     /// A flashlight icon on the night screen (#369): off, flash (the phone's camera flash, or the white screen when it
     /// has none) or screen (white at full brightness).
     /// </summary>

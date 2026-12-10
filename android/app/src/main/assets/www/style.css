@@ -2160,7 +2160,7 @@ body[data-theme="white"] .cpt-bar { background: var(--line); }
 .ap-custom .ap-btn { min-width: 0; padding: 12px 18px; font-size: 15px; }
 
 /* ---------- night ---------- */
-#night { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; color: #4a3a33; }
+#night { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; color: var(--night-fg, #4a3a33); }
 body.night #night { display: flex; }
 /* the night flashlight (Settings › Night mode): a dim icon under the clock, and the layer that is up while it is on */
 #nTorch { margin-top: 6vmin; width: 56px; height: 56px; border-radius: 50%; border: 1px solid #2a211d; background: none; color: inherit; display: flex; align-items: center; justify-content: center; }
@@ -2202,7 +2202,7 @@ body.waking::after { opacity: 0; pointer-events: auto; transition: opacity .2s e
 #nWx[hidden], #nAodExit[hidden] { display: none; }
 #nWx .ico { width: 1.2em; height: 1.2em; }
 .nwx-temp { font-weight: 600; }
-#nAodExit { margin-top: 22px; padding: 10px 22px; border-radius: 999px; border: 1px solid #4a3a33; background: transparent;
+#nAodExit { margin-top: 22px; padding: 10px 22px; border-radius: 999px; border: 1px solid var(--night-fg, #4a3a33); background: transparent;
   color: inherit; font: inherit; font-size: 15px; }
 
 /* ---------- rules ---------- */
