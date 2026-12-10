@@ -11,7 +11,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code projects",
-      "No Claude Code projects on this computer": "No Claude Code projects on this computer"
+      "No Claude Code projects on this computer": "No Claude Code projects on this computer",
+      "1 session": "1 session"
     }
   },
   "tr": {
@@ -23,7 +24,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code projeleri",
-      "No Claude Code projects on this computer": "Bu bilgisayarda Claude Code projesi yok"
+      "No Claude Code projects on this computer": "Bu bilgisayarda Claude Code projesi yok",
+      "1 session": "1 oturum"
     }
   },
   "de": {
@@ -35,7 +37,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude-Code-Projekte",
-      "No Claude Code projects on this computer": "Keine Claude-Code-Projekte auf diesem Computer"
+      "No Claude Code projects on this computer": "Keine Claude-Code-Projekte auf diesem Computer",
+      "1 session": "1 Sitzung"
     }
   },
   "fr": {
@@ -47,7 +50,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Projets Claude Code",
-      "No Claude Code projects on this computer": "Aucun projet Claude Code sur cet ordinateur"
+      "No Claude Code projects on this computer": "Aucun projet Claude Code sur cet ordinateur",
+      "1 session": "1 session"
     }
   },
   "es": {
@@ -59,7 +63,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Proyectos de Claude Code",
-      "No Claude Code projects on this computer": "No hay proyectos de Claude Code en este equipo"
+      "No Claude Code projects on this computer": "No hay proyectos de Claude Code en este equipo",
+      "1 session": "1 sesión"
     }
   },
   "it": {
@@ -71,7 +76,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Progetti Claude Code",
-      "No Claude Code projects on this computer": "Nessun progetto Claude Code su questo computer"
+      "No Claude Code projects on this computer": "Nessun progetto Claude Code su questo computer",
+      "1 session": "1 sessione"
     }
   },
   "pt": {
@@ -83,7 +89,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Projetos do Claude Code",
-      "No Claude Code projects on this computer": "Nenhum projeto do Claude Code neste computador"
+      "No Claude Code projects on this computer": "Nenhum projeto do Claude Code neste computador",
+      "1 session": "1 sessão"
     }
   },
   "pt-BR": {
@@ -95,7 +102,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Projetos do Claude Code",
-      "No Claude Code projects on this computer": "Nenhum projeto do Claude Code neste computador"
+      "No Claude Code projects on this computer": "Nenhum projeto do Claude Code neste computador",
+      "1 session": "1 sessão"
     }
   },
   "ro": {
@@ -107,7 +115,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Proiecte Claude Code",
-      "No Claude Code projects on this computer": "Niciun proiect Claude Code pe acest computer"
+      "No Claude Code projects on this computer": "Niciun proiect Claude Code pe acest computer",
+      "1 session": "1 sesiune"
     }
   },
   "nl": {
@@ -119,7 +128,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code-projecten",
-      "No Claude Code projects on this computer": "Geen Claude Code-projecten op deze computer"
+      "No Claude Code projects on this computer": "Geen Claude Code-projecten op deze computer",
+      "1 session": "1 sessie"
     }
   },
   "pl": {
@@ -131,7 +141,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Projekty Claude Code",
-      "No Claude Code projects on this computer": "Brak projektów Claude Code na tym komputerze"
+      "No Claude Code projects on this computer": "Brak projektów Claude Code na tym komputerze",
+      "1 session": "1 sesja"
     }
   },
   "ru": {
@@ -143,7 +154,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Проекты Claude Code",
-      "No Claude Code projects on this computer": "На этом компьютере нет проектов Claude Code"
+      "No Claude Code projects on this computer": "На этом компьютере нет проектов Claude Code",
+      "1 session": "1 сеанс"
     }
   },
   "el": {
@@ -155,7 +167,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Έργα Claude Code",
-      "No Claude Code projects on this computer": "Δεν υπάρχουν έργα Claude Code σε αυτόν τον υπολογιστή"
+      "No Claude Code projects on this computer": "Δεν υπάρχουν έργα Claude Code σε αυτόν τον υπολογιστή",
+      "1 session": "1 συνεδρία"
     }
   },
   "vi": {
@@ -167,7 +180,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Dự án Claude Code",
-      "No Claude Code projects on this computer": "Không có dự án Claude Code nào trên máy tính này"
+      "No Claude Code projects on this computer": "Không có dự án Claude Code nào trên máy tính này",
+      "1 session": "1 phiên"
     }
   },
   "zh": {
@@ -179,7 +193,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code 项目",
-      "No Claude Code projects on this computer": "此电脑上没有 Claude Code 项目"
+      "No Claude Code projects on this computer": "此电脑上没有 Claude Code 项目",
+      "1 session": "1 个会话"
     }
   },
   "ja": {
@@ -191,7 +206,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code プロジェクト",
-      "No Claude Code projects on this computer": "このコンピューターに Claude Code プロジェクトはありません"
+      "No Claude Code projects on this computer": "このコンピューターに Claude Code プロジェクトはありません",
+      "1 session": "1 件のセッション"
     }
   },
   "ko": {
@@ -203,7 +219,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code 프로젝트",
-      "No Claude Code projects on this computer": "이 컴퓨터에 Claude Code 프로젝트가 없습니다"
+      "No Claude Code projects on this computer": "이 컴퓨터에 Claude Code 프로젝트가 없습니다",
+      "1 session": "세션 1개"
     }
   },
   "id": {
@@ -215,7 +232,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Proyek Claude Code",
-      "No Claude Code projects on this computer": "Tidak ada proyek Claude Code di komputer ini"
+      "No Claude Code projects on this computer": "Tidak ada proyek Claude Code di komputer ini",
+      "1 session": "1 sesi"
     }
   },
   "th": {
@@ -227,7 +245,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "โปรเจกต์ Claude Code",
-      "No Claude Code projects on this computer": "ไม่มีโปรเจกต์ Claude Code ในคอมพิวเตอร์เครื่องนี้"
+      "No Claude Code projects on this computer": "ไม่มีโปรเจกต์ Claude Code ในคอมพิวเตอร์เครื่องนี้",
+      "1 session": "1 เซสชัน"
     }
   },
   "uk": {
@@ -239,7 +258,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Проєкти Claude Code",
-      "No Claude Code projects on this computer": "На цьому комп'ютері немає проєктів Claude Code"
+      "No Claude Code projects on this computer": "На цьому комп'ютері немає проєктів Claude Code",
+      "1 session": "1 сеанс"
     }
   },
   "hi": {
@@ -251,7 +271,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code प्रोजेक्ट",
-      "No Claude Code projects on this computer": "इस कंप्यूटर पर कोई Claude Code प्रोजेक्ट नहीं है"
+      "No Claude Code projects on this computer": "इस कंप्यूटर पर कोई Claude Code प्रोजेक्ट नहीं है",
+      "1 session": "1 सत्र"
     }
   },
   "cs": {
@@ -263,7 +284,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Projekty Claude Code",
-      "No Claude Code projects on this computer": "Na tomto počítači nejsou žádné projekty Claude Code"
+      "No Claude Code projects on this computer": "Na tomto počítači nejsou žádné projekty Claude Code",
+      "1 session": "1 relace"
     }
   },
   "ar": {
@@ -275,7 +297,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "مشاريع Claude Code",
-      "No Claude Code projects on this computer": "لا توجد مشاريع Claude Code على هذا الكمبيوتر"
+      "No Claude Code projects on this computer": "لا توجد مشاريع Claude Code على هذا الكمبيوتر",
+      "1 session": "جلسة واحدة"
     }
   },
   "zh-Hant": {
@@ -287,7 +310,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     },
     "panel": {
       "Claude Code projects": "Claude Code 專案",
-      "No Claude Code projects on this computer": "這台電腦上沒有 Claude Code 專案"
+      "No Claude Code projects on this computer": "這台電腦上沒有 Claude Code 專案",
+      "1 session": "1 個工作階段"
     }
   }
 }));

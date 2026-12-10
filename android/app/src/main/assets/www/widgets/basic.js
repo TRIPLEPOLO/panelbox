@@ -997,7 +997,7 @@ function claudeProjectsView(box, o) {
       const state = p.status === 'busy' ? t('sess.working') : p.status === 'waiting' ? t('sess.waiting') : p.status === 'idle' ? t('sess.idle') : ago(p.lastActive);
       return h('div', 'sess ' + (p.status === 'off' ? 'idle proj-off' : p.status) + (p.pin !== Infinity ? ' proj-pin' : ''),
         h('span', 'st'), h('span', 'tl claude', p.pin !== Infinity ? '★' : '✳'),
-        h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta', [state, tpv('{n} sessions', { n: p.sessions })].join(' · '))),
+        h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta', [state, p.sessions === 1 ? tp('1 session') : tpv('{n} sessions', { n: p.sessions })].join(' · '))),
         h('span', 'ds', p.status === 'off' ? '' : shortDur(Date.now() - p.lastActive)));
     }));
   };
