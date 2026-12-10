@@ -36,7 +36,7 @@ que no han pasado por la revisión. Usa lo que compila GitHub Actions a partir d
 
 1. En GitHub, abre la pestaña **Actions** de este repositorio y, la primera vez, pulsa el botón verde para activar los
    workflows.
-2. Abre la última ejecución correcta de **build** (en `main`) y, en **Artifacts**, descarga:
+2. Abre la última ejecución correcta de **build** (la de `main`, o la de un pull request ya revisado) y, en **Artifacts**, descarga:
    - `phonebox-agent-win-x64` (o `linux-x64`, `osx-arm64`, según tu PC).
    - `phonebox-apk` (la app para la tablet).
 3. **PC:** descomprime el agente en una carpeta tuya (por ejemplo `C:\PanelBox`) y ejecuta `PhoneBoxAgent.exe`.
