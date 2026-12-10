@@ -1030,6 +1030,12 @@ W.sessions = {
     const list = h('div', 's-list' + (o.layout === 'list' ? ' s-rows' : ''), h('div', 'empty', t('sess.waitingData')));
     box.append(head, list);
     box.style.setProperty('--c', '#d97757');
+    // Panel Box: with "Also show projects used in the last N days", the Claude Code (and Codex) projects used in that time
+    // that have no open session follow the open ones, dimmed, with when they were last used (from /api/work/projects)
+    const recentDays = Math.max(0, Math.min(30, Number(o.recentDays) || 0));
+    let recent = null;
+    const loadRecent = recentDays ? every(60_000, () => api('/work/projects', 'GET', 8000)
+      .then((r) => { recent = r?.projects || []; return true; }, () => false), 15_000) : null;
     const tokens = (n) => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
     const statusText = (s) => s.status === 'busy' ? t('sess.working') : s.status === 'waiting' ? t('sess.waiting') : s.status === 'shell' ? t('sess.shell') : s.status === 'completed' ? t('sess.completed') : s.status === 'failed' ? t('sess.failed') : s.status === 'stopped' ? t('sess.stopped') : s.status === 'unknown' ? tp('unknown') : s.outcome === 'completed' ? t('sess.completed') : s.outcome === 'failed' ? t('sess.failed') : s.outcome === 'aborted' ? t('sess.aborted') : t('sess.idle');
     // The tool each session comes from: one glyph in the list, a glyph and a name in the details panel.
@@ -1340,8 +1346,19 @@ W.sessions = {
           row.type = 'button';
           row.addEventListener('click', () => openDetails(s));
           return row;
-        }) : [h('div', 'empty', t('w.noAiSessions'))];
-        list.replaceChildren(...rows);
+        }) : [];
+        loadRecent?.();
+        const openProjects = new Set(sessions.map((s) => String(s.project || '').toLowerCase()));
+        const since = Date.now() - recentDays * 86_400_000;
+        for (const p of (recent || []).filter((p) => p.lastActive >= since && !openProjects.has(String(p.name).toLowerCase()))) {
+          const total = (p.sessions || 0) + (p.codex || 0);
+          rows.push(h('div', 'sess idle proj-off',
+            h('span', 'st'), h('span', 'tl ' + (p.sessions ? 'claude' : 'codex'), p.sessions ? '✳' : '◎'),
+            h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta',
+              [ago(p.lastActive), total === 1 ? tp('1 session') : tpv('{n} sessions', { n: total })].join(' · '))),
+            h('span', 'ds', '')));
+        }
+        list.replaceChildren(...(rows.length ? rows : [h('div', 'empty', t('w.noAiSessions'))]));
       },
     };
   },
