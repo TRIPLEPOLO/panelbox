@@ -1,6 +1,6 @@
 'use strict';
 // Panel Box translations for the AI sessions widget's "All Claude Code projects" view (Show, pinned projects). See
-// docs/DEVELOPMENT.md for the locale checks. Loads after locale-zz-night.js and uses its deep merge (check-release.py parses the literal below).
+// docs/DEVELOPMENT.md for the locale checks. English panel text needs no table (tp() falls back to it). Loads after locale-zz-night.js and uses its deep merge (check-release.py parses the literal below).
 window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
   "en": {
     "catalog": {
@@ -8,11 +8,6 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Open sessions": "Open sessions",
       "All Claude Code projects": "All Claude Code projects",
       "Projects to put first, by name, separated by commas": "Projects to put first, by name, separated by commas"
-    },
-    "panel": {
-      "Claude Code projects": "Claude Code projects",
-      "No Claude Code projects on this computer": "No Claude Code projects on this computer",
-      "1 session": "1 session"
     }
   },
   "tr": {
