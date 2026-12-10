@@ -1612,6 +1612,10 @@ app.MapGet("/api/llamaswap", (LlamaSwapMonitor m) =>
     });
 });
 
+// Panel Box: every folder Claude Code has been used in on this computer (the AI sessions widget's "All Claude Code
+// projects" view). Names, conversation counts and last activity only; under /api/work, so the phone reaches it like the
+// sessions themselves (Lan.AllowedOverLan).
+app.MapGet("/api/work/projects", () => Results.Json(new { projects = ClaudeProjects.Snapshot() }));
 app.MapGet("/api/work", (SessionMonitor s, GitHubMonitor gh, ConfigStore cfg) => Results.Json(WorkFeed.Build(s, gh, cfg.Get().WorkBuddy, WorkBuddyHook.InstalledCached())));
 
 app.MapGet("/api/proxy", (string? url, CancellationToken ct) => WidgetFeedProxy.FetchAsync(url, ct));

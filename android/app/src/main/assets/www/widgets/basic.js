@@ -964,9 +964,51 @@ W.quotas = {
 
 W.codexbar = W.quotas;
 
+// ---------------------------------------------------------------- Panel Box: every Claude Code project
+// The AI sessions widget with "Show" set to "All Claude Code projects": each folder Claude Code has been used in on the
+// computer (GET /api/work/projects: its name, how many conversations and when it was last active), with the state of
+// its open sessions from the work frame. Projects named in "pinned" come first, in that order.
+const PROJECT_ORDER = { waiting: 0, busy: 1, idle: 2, off: 3 };
+function claudeProjectsView(box, o) {
+  const pinned = String(o.pinned ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const sum = h('span', 'w-sum');
+  const list = h('div', 's-list s-rows', h('div', 'empty', t('sess.waitingData')));
+  box.append(h('div', 'w-head', h('span', 's-label', tp('Claude Code projects')), sum), list);
+  box.style.setProperty('--c', '#d97757');
+  let data = null, failed = false, lastKey = '';
+  const load = () => api('/work/projects', 'GET', 8000).then((r) => { data = r; failed = false; }, () => { failed = true; return false; });
+  const render = () => {
+    const live = (D.work?.sessions || []).filter((s) => s.tool === 'claude');
+    const projects = (data?.projects || []).map((p) => {
+      const mine = live.filter((s) => String(s.project || '').toLowerCase() === String(p.name).toLowerCase());
+      const status = mine.some((s) => s.status === 'waiting') ? 'waiting'
+        : mine.some((s) => s.status === 'busy' || s.status === 'shell') ? 'busy' : mine.length ? 'idle' : 'off';
+      const pin = pinned.indexOf(String(p.name).toLowerCase());
+      return { ...p, status, pin: pin < 0 ? Infinity : pin };
+    }).sort((a, b) => a.pin - b.pin || PROJECT_ORDER[a.status] - PROJECT_ORDER[b.status] || b.lastActive - a.lastActive);
+    const key = JSON.stringify([projects, failed, Math.floor(Date.now() / 60_000)]);
+    if (key === lastKey) return;
+    lastKey = key;
+    if (!data) { list.replaceChildren(h('div', 'empty', t(failed ? 'w.unavailable' : 'w.loading'))); return; }
+    const busy = projects.filter((p) => p.status === 'busy').length, waiting = projects.filter((p) => p.status === 'waiting').length;
+    sum.textContent = [busy ? tpv('{n} working', { n: busy }) : '', waiting ? tpv('{n} waiting', { n: waiting }) : ''].filter(Boolean).join(' · ');
+    if (!projects.length) { list.replaceChildren(h('div', 'empty', tp('No Claude Code projects on this computer'))); return; }
+    list.replaceChildren(...projects.map((p) => {
+      const state = p.status === 'busy' ? t('sess.working') : p.status === 'waiting' ? t('sess.waiting') : p.status === 'idle' ? t('sess.idle') : ago(p.lastActive);
+      return h('div', 'sess ' + (p.status === 'off' ? 'idle proj-off' : p.status) + (p.pin !== Infinity ? ' proj-pin' : ''),
+        h('span', 'st'), h('span', 'tl claude', p.pin !== Infinity ? '★' : '✳'),
+        h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta', [state, tpv('{n} sessions', { n: p.sessions })].join(' · '))),
+        h('span', 'ds', p.status === 'off' ? '' : shortDur(Date.now() - p.lastActive)));
+    }));
+  };
+  const tick = every(60_000, async () => { const ok = await load(); render(); return ok; }, 15_000);
+  return { update: () => { tick(); render(); } };
+}
+
 W.sessions = {
   needs: ['work', 'tick'],
   create(box, { o }) {
+    if (o.show === 'projects') return claudeProjectsView(box, o);
     // The WorkBuddy light lives in this widget's own header and only exists while WorkBuddy sessions and task
     // progress are both shared. A grey dot would say "nothing to report", not "this is turned off".
     // Nothing is judged before the first work frame, so the dot is hidden until one arrives: a green dot on a phone
