@@ -2060,6 +2060,10 @@ body[data-theme="white"] .cpt-bar { background: var(--line); }
 .chg.down { color: #f87171; }
 .fx-sp { width: 100%; height: 22px; }
 @container (max-width: 260px) { .fx-i { grid-template-columns: var(--fx-name, 3.4em) minmax(0, 1fr) auto; } .fx-sp { display: none; } }
+/* crypto and stocks lists: bigger text when the card is tall enough (exchange keeps 15px); stocks a little less, so index names fit */
+.w-crypto .fx-i { font-size: clamp(11px, 7cqh, 21px); }
+.w-stocks .fx-i { font-size: clamp(11px, 7cqh, 18px); }
+.w-crypto .fx-sp { height: 30px; }
 
 /* ---------- image ---------- */
 .w-image { background: #000; }
