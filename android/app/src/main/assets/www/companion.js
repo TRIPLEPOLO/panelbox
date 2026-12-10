@@ -372,8 +372,9 @@ function maybeWalk() {
 }
 
 function start() {
-  // only in the phone or tablet app: not in the settings page's live preview, the web demo or the browser tests
-  if (!bridge) return;
+  // only in the phone or tablet app: not in the settings page's live preview or the web demo (no bridge), nor in the
+  // browser tests, which stand in a bridge of their own but run under automation (navigator.webdriver)
+  if (!bridge || navigator.webdriver) return;
   el = document.createElement('div');
   el.id = 'companion';
   el.innerHTML = TEMPLATE;
