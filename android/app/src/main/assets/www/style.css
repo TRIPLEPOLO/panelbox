@@ -476,7 +476,6 @@ body.night #navCard, body.night #navChip { display: none; }
   .w-clock:not(.clock-centered) .wx-meta { grid-column: 1 / -1; font-size: clamp(11px, 6.5cqh, 20px); }
   .w-clock:not(.clock-centered) .wx-meta span { white-space: normal; }
 }
-}
 
 /* ---------- weather & forecast ---------- */
 .w-weather { display: flex; align-items: center; padding: 0 clamp(8px, 6cqmin, 18px); }
