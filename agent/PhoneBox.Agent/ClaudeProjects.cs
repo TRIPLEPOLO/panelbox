@@ -56,7 +56,8 @@ public static class ClaudeProjects
             var cwd = files.OrderByDescending(f => f.LastWriteTimeUtc).Select(CwdOf).FirstOrDefault(c => !string.IsNullOrWhiteSpace(c));
             if (cwd is null || IsScratch(cwd)) continue;
             var key = cwd.Replace('\\', '/').TrimEnd('/');
-            var name = Path.GetFileName(cwd.TrimEnd('\\', '/'));
+            // the last part of the path, split on both separators: a Windows cwd read on Linux (WSL, tests) still has a name
+            var name = key[(key.LastIndexOf('/') + 1)..];
             if (string.IsNullOrWhiteSpace(name)) name = key;
             byCwd[key] = byCwd.TryGetValue(key, out var had)
                 ? (had.Name, had.Sessions + files.Length, had.Last > newest.LastWriteTimeUtc ? had.Last : newest.LastWriteTimeUtc)
