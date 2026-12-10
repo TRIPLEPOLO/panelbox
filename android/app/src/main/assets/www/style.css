@@ -458,6 +458,22 @@ body.night #navCard, body.night #navChip { display: none; }
 .wx-meta { display: flex; flex-direction: column; font-size: 11.5px; font-size: clamp(10px, 5.4cqh, 13px); line-height: 1.35; min-width: 0; }
 .wx-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-height: 80px) { .w-clock .date, .w-clock .wx-meta { display: none; } }
+/* a wide clock card (about twice as wide as tall, with room to spare): the time and date stay on the left, bigger, and the weather
+   moves beside them on the right half, bigger too, instead of everything stacked to the left with half the card empty.
+   The card is its own size container, so it keeps its column layout and the weather is placed on its right */
+@container (min-aspect-ratio: 19/10) and (min-height: 150px) {
+  .w-clock:not(.clock-centered) > .clock { font-size: min(calc((var(--tf, .6) + .2) * 100cqh), 21cqw); }
+  .w-clock:not(.clock-centered) > .date { font-size: clamp(12px, 8cqh, 24px); max-width: 58cqw; }
+  .w-clock:not(.clock-centered) > .status { max-width: 58cqw; }
+  .w-clock:not(.clock-centered) > .wx {
+    position: absolute; inset-inline-end: 2.5cqw; top: 50%; transform: translateY(-50%); width: 37cqw; margin: 0;
+    padding-inline-start: 4cqw; border-inline-start: 1px solid var(--line);
+    display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 2cqw; row-gap: 2cqh;
+  }
+  .w-clock:not(.clock-centered) .wx-icon, .w-clock:not(.clock-centered) .wx-temp { font-size: clamp(20px, 24cqh, 96px); }
+  .w-clock:not(.clock-centered) .wx-meta { grid-column: 1 / -1; font-size: clamp(11px, 6.5cqh, 20px); }
+  .w-clock:not(.clock-centered) .wx-meta span { white-space: normal; }
+}
 
 /* ---------- weather & forecast ---------- */
 .w-weather { display: flex; align-items: center; padding: 0 clamp(8px, 6cqmin, 18px); }
