@@ -20,32 +20,35 @@ Tiene dos partes:
 
 La tablet se conecta al PC por USB (con depuración USB) o por Wi‑Fi.
 
-## Puesta en marcha rápida (versión publicada)
+## Seguridad y actualizaciones
 
-Es la forma más sencilla de probarlo, usando las versiones oficiales de PhoneBox.
+En Panel Box **las actualizaciones automáticas vienen desactivadas** y el agente solo busca versiones nuevas en este
+repositorio (`TRIPLEPOLO/panelbox`), nunca directamente en el PhoneBox original. Así, nada llega al PC ni a la tablet
+sin que antes se haya revisado por seguridad y publicado aquí.
 
-1. **Instala el agente en el PC.** En Windows, en PowerShell:
+Si ya tenías PhoneBox instalado antes, revisa en <http://127.0.0.1:8765>, en **Updates**, que la casilla de
+instalación automática esté desmarcada, porque la configuración guardada se mantiene.
 
-   ```powershell
-   irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex
-   ```
+## Instalación desde este repositorio
 
-   En Linux o macOS:
+No uses los instaladores `setup.ps1` / `setup.sh` ni las descargas de PhoneBox: bajan las versiones del autor original,
+que no han pasado por la revisión. Usa lo que compila GitHub Actions a partir de este repositorio:
 
-   ```sh
-   curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash
-   ```
-
-   Antes de ejecutarlos puedes leer los scripts: [setup.ps1](setup.ps1) y [setup.sh](setup.sh).
-
-2. **Conecta la tablet.**
-   - Por USB: activa *Opciones de desarrollador → Depuración USB*, conecta el cable y acepta el aviso. El instalador
-     puede instalar la app por ti.
-   - Por Wi‑Fi: instala el APK de la [última versión](https://github.com/ersinkoc/phonebox/releases/latest), activa
-     *General → Wi‑Fi & Tailscale* en <http://127.0.0.1:8765>, guarda, reinicia el agente y usa *Pair a phone over
-     Wi‑Fi* para escanear el código QR.
-
-3. **Diseña el panel.** Abre <http://127.0.0.1:8765>, ve a **Pages**, elige una plantilla, arrastra widgets y pulsa
+1. En GitHub, abre la pestaña **Actions** de este repositorio y, la primera vez, pulsa el botón verde para activar los
+   workflows.
+2. Abre la última ejecución correcta de **build** (en `main`) y, en **Artifacts**, descarga:
+   - `phonebox-agent-win-x64` (o `linux-x64`, `osx-arm64`, según tu PC).
+   - `phonebox-apk` (la app para la tablet).
+3. **PC:** descomprime el agente en una carpeta tuya (por ejemplo `C:\PanelBox`) y ejecuta `PhoneBoxAgent.exe`.
+   Windows SmartScreen avisará porque el programa no está firmado: pulsa *Más información → Ejecutar de todas formas*.
+   Se abrirá <http://127.0.0.1:8765>.
+4. **Tablet (Samsung Galaxy Tab):** copia `app-debug.apk` a la tablet e instálalo; Android pedirá permitir apps de
+   origen desconocido para el gestor de archivos. Si tenías instalada la app oficial de PhoneBox, desinstálala antes,
+   porque está firmada con otra clave.
+5. **Conexión por USB (recomendada):** en la tablet activa *Ajustes → Información del teléfono → Información de
+   software → toca 7 veces "Número de compilación"*, luego *Opciones de desarrollador → Depuración USB*. Conecta el
+   cable y acepta el aviso. El agente necesita `adb`: en Windows instálalo con `winget install Google.PlatformTools`.
+6. **Diseña el panel:** en <http://127.0.0.1:8765>, ve a **Pages**, elige una plantilla, arrastra widgets y pulsa
    **Save**.
 
 ## Probar sin instalar nada (vista previa)
@@ -74,6 +77,9 @@ En Windows, `.\scripts\build.ps1` genera el APK y los paquetes del agente en `di
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) y [docs/SETUP.md](docs/SETUP.md).
 
 ## Mantenerlo al día con PhoneBox
+
+Traer cambios del original es una decisión manual: primero se revisan por seguridad en un pull request y solo después
+se fusionan aquí.
 
 ```sh
 git remote add upstream https://github.com/ersinkoc/phonebox.git
