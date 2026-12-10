@@ -1,7 +1,8 @@
 // Panel Box companion: a small pixel-art character over every page. Now and then it takes a walk across the screen, sits
 // down for a while, tells a work joke or a few words of encouragement, and remarks on what the panel already knows:
 // the weather, the next calendar event, the dollar and the UF, big moves in crypto and stocks, AI quotas near their
-// limit, GitHub reviews, Claude Code sessions that finish or wait for you. Tap it for another line; drag it to move it
+// limit, GitHub reviews, Claude Code sessions that finish or wait for you, and (when switched on in Settings) new
+// Windows notifications from the PC. Tap it for another line; drag it to move it
 // (the spot is kept on this device); press and hold it to send it to sleep for an hour (it stays, dimmed and quiet; a
 // tap wakes it).
 // Its data is what the panel already has (D.*, the crypto widget's cached prices, the agent's /api/stocks) plus the Chile
@@ -86,6 +87,8 @@ let approvalsSeen = 0;
 let down = null;                 // the pointer on the character, while pressed
 let walkEnd = 0, walkTimer = 0, nextWalkAt = Date.now() + 25_000, sitUntil = 0;
 let stocks = null, stocksAt = 0, indicators = null, indicatorsAt = 0;
+let notifyCursor = 0, notifyNextAt = 0, notifyBusy = false;
+const notifyQueue = [];
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const napping = () => Number(localStorage.getItem(NAP_KEY) || 0) > Date.now();
@@ -284,6 +287,29 @@ function remark() {
   return out.find(([key]) => !said.includes(key)) || null;
 }
 
+// ---- Windows notifications (Settings › Windows notifications, off by default): the agent hands out only the new ones
+// after our cursor; while the setting is off it answers {enabled:false} without reading anything, and we ask less often
+async function pollNotifications() {
+  const now = Date.now();
+  if (notifyBusy || now < notifyNextAt) return;
+  notifyBusy = true;
+  try {
+    const r = await api('/work/notifications' + (notifyCursor ? `?after=${notifyCursor}` : ''), 'GET', 4000);
+    if (!r?.enabled || r.error) { notifyCursor = 0; notifyNextAt = now + 60_000; return; }
+    notifyNextAt = now + 8_000;
+    for (const n of r.items || []) if (n?.title) notifyQueue.push(n);
+    notifyQueue.splice(0, Math.max(0, notifyQueue.length - 5));
+    if (typeof r.cursor === 'number') notifyCursor = r.cursor;
+  } catch (_) { notifyNextAt = now + 30_000; }
+  finally { notifyBusy = false; }
+}
+
+function speakNotification() {
+  if (!notifyQueue.length || talking()) return;
+  const n = notifyQueue.shift();
+  say(`📩 ${n.app}: ${n.title}${n.text ? ' — ' + n.text : ''}`, 'notify');
+}
+
 // ---- moving around
 function place(x, y) {
   const w = el.offsetWidth || 104, h = el.offsetHeight || 104;
@@ -416,6 +442,8 @@ function start() {
     el.classList.toggle('away', !visible() && !napping());
     if (!visible()) { halt(); return; }
     watchWork();
+    pollNotifications();
+    speakNotification();
     watchRam();
     maybeWalk();
     const now = Date.now();

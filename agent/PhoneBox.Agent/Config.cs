@@ -115,6 +115,8 @@ public sealed class AgentConfig
     public TrelloConfig Trello { get; set; } = new();
     /// <summary>Time per app, recorded on this computer for the Computer time widget (Windows; off by default). The phone cannot change it and gets only the totals its widget shows.</summary>
     public ComputerTimeConfig ComputerTime { get; set; } = new();
+    /// <summary>Panel Box: new Windows notifications (app, title and text) for the panel's companion (Windows; off by default). Ignored apps never leave the PC.</summary>
+    public WindowsNotificationsConfig WindowsNotifications { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
     public PhoneMicConfig PhoneMic { get; set; } = new();
 
@@ -1566,6 +1568,7 @@ public sealed partial class ConfigStore(string path)
         c.Websites = WebsiteConfig.Normalized(c.Websites);
         c.Trello = TrelloConfig.Normalized(c.Trello);
         c.ComputerTime = ComputerTimeConfig.Normalized(c.ComputerTime);
+        c.WindowsNotifications = WindowsNotificationsConfig.Normalized(c.WindowsNotifications);
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
         if (!ScrcpyAudio.MicSources.Contains(mic.Source)) mic.Source = "mic-camcorder";

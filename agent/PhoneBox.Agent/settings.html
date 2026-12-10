@@ -937,6 +937,15 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <button class="btn sm" id="computerTimeClear" data-i18n="s.computerTime.clear">Clear recorded times</button>
       </div>
 
+      <!-- Panel Box: new Windows notifications for the panel's companion (off by default) -->
+      <div class="card" data-status="windowsNotifications.enabled" data-area="data" id="winNotifyCard">
+        <h3 data-i18n="s.winNotify.title">Windows notifications</h3>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="windowsNotifications.enabled" aria-labelledby="winNotifyEnabledLabel"><span></span></label> <span id="winNotifyEnabledLabel" data-i18n="s.winNotify.enable">Show new Windows notifications on the panel (the companion reads them out)</span></div>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.winNotify.hint">Only the app name, the title and the text of new notifications reach the paired panel, from the last few minutes: no images, buttons or links. They are read from Windows' own notification list on this computer and are not kept. Ignored apps never leave the computer.</p>
+        <div class="field"><label for="winNotifyIgnore" data-i18n="s.winNotify.ignore">Apps to ignore, one per line</label>
+          <textarea id="winNotifyIgnore" data-bind="windowsNotifications.ignore" data-type="lines" rows="3" spellcheck="false" placeholder="WhatsApp&#10;Outlook"></textarea></div>
+      </div>
+
       <div class="card" data-status="obs.enabled" data-area="connections">
         <h3 data-i18n="s.obs.title">OBS Studio</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="obs.enabled"><span></span></label> <span data-i18n-html="s.obs.enable">Connect to OBS (for the <b>OBS</b> widget, the On air widget and rules)</span></div>
@@ -1477,6 +1486,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-screen-camera.js"></script>
 <script src="../panel/locale-zz-customfont.js"></script>
 <script src="../panel/locale-zz-claudeprojects.js"></script>
+<script src="../panel/locale-zz-winnotify.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script src="../panel/tones.js"></script>
