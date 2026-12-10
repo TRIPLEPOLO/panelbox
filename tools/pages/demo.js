@@ -1405,6 +1405,8 @@
     }
     if (path === '/api/work') return json(work());
     // Panel Box: the AI sessions widget's "All Claude Code projects" view (ClaudeProjects.cs)
+    if (path === '/api/work/claude-app') return json({ enabled: true, supported: true, items: [['Triplepolo', 'project', 1, 13], ['Panel Box', 'project', 3, 3],
+      ['Regla Gmail para notificaciones de GitHub', 'session', 1, 300]].map(([name, kind, pending, mins]) => ({ name, kind, pending, lastAt: now() - mins * 60e3 })) });
     if (path === '/api/work/projects') return json({ projects: [['api-gateway', 41, 4], ['docs-site', 12, 2], ['infra', 7, 1], ['blog-engine', 23, 38],
       ['design-system', 9, 125], ['TRIPLEPOLO', 35, 3 * 1440, 4], ['website', 5, 9 * 1440], ['mobile-app', 0, 2 * 1440, 6]].map(([name, sessions, mins, codex = 0]) => ({ name, sessions, codex, lastActive: now() - mins * 60e3 })) });
     if (path === '/api/procs') return json(procs());

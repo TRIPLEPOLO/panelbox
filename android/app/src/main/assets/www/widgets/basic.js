@@ -978,7 +978,11 @@ function claudeProjectsView(box, o) {
   box.append(h('div', 'w-head', label, sum), list);
   box.style.setProperty('--c', '#d97757');
   let data = null, failed = false, lastKey = '';
+  // Panel Box: the Claude app's projects with notifications still waiting in Windows' list (titles only; needs Settings ›
+  // Windows notifications), shown above the folders
+  let app = null;
   const load = () => api('/work/projects', 'GET', 8000).then((r) => { data = r; failed = false; }, () => { failed = true; return false; });
+  const loadApp = every(30_000, () => api('/work/claude-app', 'GET', 8000).then((r) => { app = r?.enabled && !r.error ? r.items || [] : null; return true; }, () => false), 15_000);
   const render = () => {
     const live = (D.work?.sessions || []).filter((s) => s.tool === 'claude' || s.tool === 'codex');
     const projects = (data?.projects || []).map((p) => {
@@ -988,15 +992,26 @@ function claudeProjectsView(box, o) {
       const pin = pinned.indexOf(String(p.name).toLowerCase());
       return { ...p, status, pin: pin < 0 ? Infinity : pin };
     }).sort((a, b) => a.pin - b.pin || PROJECT_ORDER[a.status] - PROJECT_ORDER[b.status] || b.lastActive - a.lastActive);
-    const key = JSON.stringify([projects, failed, Math.floor(Date.now() / 60_000)]);
+    const key = JSON.stringify([projects, app, failed, Math.floor(Date.now() / 60_000)]);
     if (key === lastKey) return;
     lastKey = key;
     if (!data) { list.replaceChildren(h('div', 'empty', t(failed ? 'w.unavailable' : 'w.loading'))); return; }
     label.textContent = projects.some((p) => p.codex > 0) ? 'Claude Code · Codex' : tp('Claude Code projects');
     const busy = projects.filter((p) => p.status === 'busy').length, waiting = projects.filter((p) => p.status === 'waiting').length;
     sum.textContent = [busy ? tpv('{n} working', { n: busy }) : '', waiting ? tpv('{n} waiting', { n: waiting }) : ''].filter(Boolean).join(' · ');
-    if (!projects.length) { list.replaceChildren(h('div', 'empty', tp('No Claude Code projects on this computer'))); return; }
-    list.replaceChildren(...projects.map((p) => {
+    // newest first; one that wrote in the last two hours reads as waiting for you
+    const appRows = (app || []).map((a) => {
+      const fresh = Date.now() - a.lastAt < 2 * 3_600_000;
+      return h('div', 'sess ' + (fresh ? 'waiting' : 'idle') + ' proj-app',
+        h('span', 'st'), h('span', 'tl claude', a.kind === 'session' ? '✳' : '◉'),
+        h('span', 'sess-main', h('span', 'nm', a.name), h('span', 'sess-meta', [tpv('{n} waiting', { n: a.pending }), ago(a.lastAt)].join(' · '))),
+        h('span', 'ds proj-badge', String(a.pending)));
+    });
+    // product names, the same in every language
+    const [appName, codeName] = ['Claude', 'Claude Code'];
+    const appPart = appRows.length ? [h('div', 'proj-sep', appName), ...appRows, h('div', 'proj-sep', codeName)] : [];
+    if (!projects.length) { list.replaceChildren(...appPart, h('div', 'empty', tp('No Claude Code projects on this computer'))); return; }
+    list.replaceChildren(...appPart, ...projects.map((p) => {
       const state = p.status === 'busy' ? t('sess.working') : p.status === 'waiting' ? t('sess.waiting') : p.status === 'idle' ? t('sess.idle') : ago(p.lastActive);
       const claude = p.sessions || 0, codex = p.codex || 0, total = claude + codex;
       // which tool it was used with, by its product name, when Codex is in the picture
@@ -1008,7 +1023,7 @@ function claudeProjectsView(box, o) {
     }));
   };
   const tick = every(60_000, async () => { const ok = await load(); render(); return ok; }, 15_000);
-  return { update: () => { tick(); render(); } };
+  return { update: () => { tick(); loadApp(); render(); } };
 }
 
 W.sessions = {

@@ -117,4 +117,48 @@ public class WindowsNotificationsTests
         Assert.False(System.Text.Json.JsonSerializer.Deserialize<WindowsNotificationsConfig>("""{"enabled":"yes"}""", opts)!.Enabled);
         Assert.False(System.Text.Json.JsonSerializer.Deserialize<WindowsNotificationsConfig>("""{"enabled":1}""", opts)!.Enabled);
     }
+
+    private static (long, string, string, string) Toast(DateTime at, string? headerId, string? headerTitle, string first, string group = "")
+    {
+        var header = headerId is null ? "" : "<header id=\"" + headerId + "\" title=\"" + headerTitle + "\" arguments=\"\"/>";
+        var xml = "<toast>" + header + "<visual><binding template=\"ToastGeneric\"><text>" + first + "</text><text>body</text></binding></visual></toast>";
+        return (at.ToFileTimeUtc(), xml, group, "Claude_pzs8sxrjxfjjc!Claude");
+    }
+
+    [Fact]
+    public void ClaudeAppToastsAreGroupedByProjectAndSessionByTitleOnly()
+    {
+        var now = new DateTime(2026, 12, 10, 17, 0, 0, DateTimeKind.Utc);
+        var rows = new[]
+        {
+            Toast(now.AddMinutes(-3), "group-chan_aaa", "Panel Box", "Panel Box"),
+            Toast(now.AddMinutes(-13), "group-chan_bbb", "Triplepolo", "Triplepolo"),
+            Toast(now.AddMinutes(-20), "group-chan_aaa", "Panel Box", "Panel Box"),
+            Toast(now.AddMinutes(-17), "session-local_123", "Regla Gmail", "Regla Gmail"),
+            Toast(now.AddMinutes(-30), null, null, "Triplepolo", group: "group-chan_bbb"),   // an older toast without a header
+            Toast(now.AddDays(-8), "group-chan_ccc", "Old", "Old"),                          // past the window
+            Toast(now.AddMinutes(-5), "something-else", "Other", "Other"),                   // not a project or session
+        };
+        var got = WindowsNotifications.SummarizeClaudeApp(rows, new DateTimeOffset(now - WindowsNotifications.ClaudeAppWindow).ToUnixTimeMilliseconds());
+        Assert.Equal([("Panel Box", "project", 2), ("Triplepolo", "project", 2), ("Regla Gmail", "session", 1)],
+            got.Select(i => (i.Name, i.Kind, i.Pending)));
+        Assert.Equal(new DateTimeOffset(now.AddMinutes(-3)).ToUnixTimeMilliseconds(), got[0].LastAt);
+        Assert.DoesNotContain(got, i => i.Name.Contains("body"));
+    }
+
+    [Fact]
+    public void ClaudeAppFeedIsOffWithTheSetting()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(WindowsNotifications.ClaudeAppFeed(new WindowsNotificationsConfig(), DateTime.UtcNow));
+        Assert.Contains("\"enabled\":false", json);
+        Assert.DoesNotContain("items", json);
+    }
+
+    [Fact]
+    public void AToastHeaderIsReadWhenThereIsOne()
+    {
+        Assert.Equal(("group-chan_x", "Triplepolo"), WindowsNotifications.ToastHeader("""<toast><header id="group-chan_x" title="Triplepolo" arguments=""/></toast>"""));
+        Assert.Equal(((string?)null, (string?)null), WindowsNotifications.ToastHeader("<toast><visual/></toast>"));
+        Assert.Equal(((string?)null, (string?)null), WindowsNotifications.ToastHeader("<toast"));
+    }
 }

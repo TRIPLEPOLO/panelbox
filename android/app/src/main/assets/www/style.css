@@ -749,6 +749,13 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 div.sess { cursor: default; }
 .sess.proj-off { opacity: .5; }
 .sess.proj-pin { opacity: 1; }
+.proj-sep { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9ca3af); margin: 6px 4px 2px; }
+.proj-sep:first-child { margin-top: 0; }
+/* the headings take only their own height: the list's rows keep their 44 px minimum on the rows themselves */
+.s-list:has(> .proj-sep) { grid-auto-rows: auto; }
+.s-list:has(> .proj-sep) > .sess { min-height: 44px; }
+.sess.proj-app .proj-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #3b82f6; color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.sess.proj-app.idle .proj-badge { background: #4b5563; }
 .sess.proj-pin .nm { font-weight: 700; }
 /* The pulses are not CSS animations: a running animation makes the browser draw a frame on every display refresh (120 a
    second on a 120 Hz phone) for as long as it is on screen. main.js flips beat-2 .. beat-4 on <html> instead, from its 250 ms tick

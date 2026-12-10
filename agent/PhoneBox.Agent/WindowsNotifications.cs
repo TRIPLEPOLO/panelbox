@@ -48,6 +48,12 @@ public sealed class WindowsNotificationsConfig
 /// <summary>One notification as the panel gets it.</summary>
 public sealed record WindowsNotification(long Id, string App, string Title, string Text, long At);
 
+/// <summary>
+/// Panel Box: a Claude app project (or Code tab session) with notifications still in Windows' list: its name, how many
+/// (a notification leaves the list when it is opened or dismissed, so this is what is still waiting) and the newest one's time.
+/// </summary>
+public sealed record ClaudeAppItem(string Name, string Kind, int Pending, long LastAt);
+
 public static class WindowsNotifications
 {
     public const int MaxTitle = 100, MaxText = 240, MaxItems = 5;
@@ -80,6 +86,72 @@ public static class WindowsNotifications
         {
             return new { enabled = true, supported = true, error = "Windows notifications can't be read: " + e.Message };
         }
+    }
+
+    /// <summary>How far back the Claude app summary looks.</summary>
+    public static readonly TimeSpan ClaudeAppWindow = TimeSpan.FromDays(7);
+    public const int MaxClaudeAppItems = 20;
+
+    /// <summary>
+    /// What GET /api/work/claude-app answers: the Claude desktop app's projects and Code tab sessions that have notifications
+    /// still in Windows' list, from their titles only (never the text). Off with the Windows notifications setting, and
+    /// empty while the Claude app is on the ignore list.
+    /// </summary>
+    public static object ClaudeAppFeed(WindowsNotificationsConfig cfg, DateTime nowUtc)
+    {
+        if (!OperatingSystem.IsWindows()) return new { enabled = false, supported = false };
+        if (!cfg.Enabled) return new { enabled = false, supported = true };
+        try
+        {
+            var rows = Sqlite.ReadClaudeToasts(DatabasePath);
+            var oldest = new DateTimeOffset(nowUtc - ClaudeAppWindow).ToUnixTimeMilliseconds();
+            List<ClaudeAppItem> items = rows.Count > 0 && cfg.Ignores("Claude", rows[0].AppId) ? [] : SummarizeClaudeApp(rows, oldest);
+            return new { enabled = true, supported = true, items };
+        }
+        catch (Exception e) when (e is IOException or DllNotFoundException or EntryPointNotFoundException or UnauthorizedAccessException)
+        {
+            return new { enabled = true, supported = true, error = "Windows notifications can't be read: " + e.Message };
+        }
+    }
+
+    /// <summary>
+    /// The Claude app's toasts grouped by what they are about: a project ("group-chan_…") or a Code tab session
+    /// ("session-local_…"), named by the toast's header title (else its first line), newest first.
+    /// </summary>
+    public static List<ClaudeAppItem> SummarizeClaudeApp(IEnumerable<(long Arrival, string Payload, string Group, string AppId)> rows, long oldestMs)
+    {
+        var groups = new Dictionary<string, (string Name, string Kind, int Pending, long LastAt)>(StringComparer.Ordinal);
+        foreach (var (arrival, payload, group, _) in rows)
+        {
+            var at = FileTimeToUnixMs(arrival);
+            if (at < oldestMs) continue;
+            var (headerId, headerTitle) = ToastHeader(payload);
+            var key = headerId ?? group;
+            var kind = key.StartsWith("group-chan_", StringComparison.Ordinal) ? "project"
+                : key.StartsWith("session-local_", StringComparison.Ordinal) ? "session" : null;
+            if (kind is null) continue;
+            var name = headerTitle ?? ParseToast(payload)?.Title;
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            groups[key] = groups.TryGetValue(key, out var had)
+                ? (at > had.LastAt ? name : had.Name, kind, had.Pending + 1, Math.Max(had.LastAt, at))
+                : (name, kind, 1, at);
+        }
+        return groups.Values.OrderByDescending(g => g.LastAt).Take(MaxClaudeAppItems)
+            .Select(g => new ClaudeAppItem(g.Name, g.Kind, g.Pending, g.LastAt)).ToList();
+    }
+
+    /// <summary>A toast's &lt;header id title&gt;, cleaned; nulls when it has none or the XML is broken.</summary>
+    internal static (string? Id, string? Title) ToastHeader(string xml)
+    {
+        if (string.IsNullOrWhiteSpace(xml)) return (null, null);
+        try
+        {
+            var header = XDocument.Parse(xml).Root?.Element("header");
+            var id = ((string?)header?.Attribute("id"))?.Trim();
+            var title = header?.Attribute("title") is { } t ? Cut(Tidy(t.Value), MaxTitle) : null;
+            return (string.IsNullOrEmpty(id) ? null : id, string.IsNullOrEmpty(title) ? null : title);
+        }
+        catch (System.Xml.XmlException) { return (null, null); }
     }
 
     /// <summary>The new ones after a cursor, recent enough and not ignored, oldest first, at most <see cref="MaxItems"/>.</summary>
@@ -191,6 +263,29 @@ public static class WindowsNotifications
             "LEFT JOIN NotificationHandler h ON h.RecordId = n.HandlerId " +
             "WHERE n.Type = 'toast' ORDER BY n.[Order] DESC LIMIT 30";
         private const string MaxOrder = "SELECT COALESCE(MAX([Order]), 0) FROM Notification";
+        // the Claude desktop app's own toasts (its id is "Claude_<publisher>!Claude"), newest first
+        private const string ClaudeToasts =
+            "SELECT n.ArrivalTime, n.Payload, COALESCE(n.[Group], ''), h.PrimaryId FROM Notification n " +
+            "JOIN NotificationHandler h ON h.RecordId = n.HandlerId " +
+            "WHERE n.Type = 'toast' AND h.PrimaryId LIKE 'Claude!_%!!Claude' ESCAPE '!' ORDER BY n.[Order] DESC LIMIT 200";
+
+        public static List<(long Arrival, string Payload, string Group, string AppId)> ReadClaudeToasts(string path)
+        {
+            if (!File.Exists(path)) throw new FileNotFoundException("The Windows notification database is missing");
+            if (sqlite3_open_v2(Utf8(path), out var db, OpenReadOnly, 0) != Ok)
+            {
+                if (db != 0) sqlite3_close_v2(db);
+                throw new IOException("The Windows notification database can't be opened");
+            }
+            try
+            {
+                sqlite3_busy_timeout(db, 1000);
+                var rows = new List<(long, string, string, string)>();
+                Query(db, ClaudeToasts, s => rows.Add((sqlite3_column_int64(s, 0), Text(s, 1), Text(s, 2), Text(s, 3))));
+                return rows;
+            }
+            finally { sqlite3_close_v2(db); }
+        }
 
         public static (long Cursor, List<(long Order, long Arrival, string Payload, string AppId)> Rows) ReadToasts(string path)
         {

@@ -1622,6 +1622,10 @@ app.MapGet("/api/work/projects", () => Results.Json(new { projects = ClaudeProje
 // the ones after the panel's cursor, from the last few minutes, ignored apps left out. Under /api/work like the sessions.
 app.MapGet("/api/work/notifications", (long? after, ConfigStore cfg) =>
     Results.Json(WindowsNotifications.Feed(cfg.Get().WindowsNotifications, after, DateTime.UtcNow)));
+// Panel Box: the Claude desktop app's projects and sessions with notifications still waiting in Windows' list (titles only,
+// with the Windows notifications setting). Under /api/work like the sessions.
+app.MapGet("/api/work/claude-app", (ConfigStore cfg) =>
+    Results.Json(WindowsNotifications.ClaudeAppFeed(cfg.Get().WindowsNotifications, DateTime.UtcNow)));
 app.MapGet("/api/work", (SessionMonitor s, GitHubMonitor gh, ConfigStore cfg) => Results.Json(WorkFeed.Build(s, gh, cfg.Get().WorkBuddy, WorkBuddyHook.InstalledCached())));
 
 app.MapGet("/api/proxy", (string? url, CancellationToken ct) => WidgetFeedProxy.FetchAsync(url, ct));
