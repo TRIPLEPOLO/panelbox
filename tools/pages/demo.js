@@ -1406,7 +1406,7 @@
     if (path === '/api/work') return json(work());
     // Panel Box: the AI sessions widget's "All Claude Code projects" view (ClaudeProjects.cs)
     if (path === '/api/work/projects') return json({ projects: [['api-gateway', 41, 4], ['docs-site', 12, 2], ['infra', 7, 1], ['blog-engine', 23, 38],
-      ['design-system', 9, 125], ['TRIPLEPOLO', 35, 3 * 1440], ['website', 5, 9 * 1440]].map(([name, sessions, mins]) => ({ name, sessions, lastActive: now() - mins * 60e3 })) });
+      ['design-system', 9, 125], ['TRIPLEPOLO', 35, 3 * 1440, 4], ['website', 5, 9 * 1440], ['mobile-app', 0, 2 * 1440, 6]].map(([name, sessions, mins, codex = 0]) => ({ name, sessions, codex, lastActive: now() - mins * 60e3 })) });
     if (path === '/api/procs') return json(procs());
     if (path === '/api/procs/detail') return json(procDetail(q.get('name')));
     if (path.startsWith('/api/widget/')) return json({ output: String(3 + Math.floor(Math.random() * 3)), at: now() - 8000, ok: true, running: false, durationMs: 412 });

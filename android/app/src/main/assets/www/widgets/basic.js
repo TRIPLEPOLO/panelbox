@@ -973,12 +973,14 @@ function claudeProjectsView(box, o) {
   const pinned = String(o.pinned ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   const sum = h('span', 'w-sum');
   const list = h('div', 's-list s-rows', h('div', 'empty', t('sess.waitingData')));
-  box.append(h('div', 'w-head', h('span', 's-label', tp('Claude Code projects')), sum), list);
+  // the heading names Codex too once one of the projects has Codex sessions (product names, the same in every language)
+  const label = h('span', 's-label', tp('Claude Code projects'));
+  box.append(h('div', 'w-head', label, sum), list);
   box.style.setProperty('--c', '#d97757');
   let data = null, failed = false, lastKey = '';
   const load = () => api('/work/projects', 'GET', 8000).then((r) => { data = r; failed = false; }, () => { failed = true; return false; });
   const render = () => {
-    const live = (D.work?.sessions || []).filter((s) => s.tool === 'claude');
+    const live = (D.work?.sessions || []).filter((s) => s.tool === 'claude' || s.tool === 'codex');
     const projects = (data?.projects || []).map((p) => {
       const mine = live.filter((s) => String(s.project || '').toLowerCase() === String(p.name).toLowerCase());
       const status = mine.some((s) => s.status === 'waiting') ? 'waiting'
@@ -990,14 +992,18 @@ function claudeProjectsView(box, o) {
     if (key === lastKey) return;
     lastKey = key;
     if (!data) { list.replaceChildren(h('div', 'empty', t(failed ? 'w.unavailable' : 'w.loading'))); return; }
+    label.textContent = projects.some((p) => p.codex > 0) ? 'Claude Code · Codex' : tp('Claude Code projects');
     const busy = projects.filter((p) => p.status === 'busy').length, waiting = projects.filter((p) => p.status === 'waiting').length;
     sum.textContent = [busy ? tpv('{n} working', { n: busy }) : '', waiting ? tpv('{n} waiting', { n: waiting }) : ''].filter(Boolean).join(' · ');
     if (!projects.length) { list.replaceChildren(h('div', 'empty', tp('No Claude Code projects on this computer'))); return; }
     list.replaceChildren(...projects.map((p) => {
       const state = p.status === 'busy' ? t('sess.working') : p.status === 'waiting' ? t('sess.waiting') : p.status === 'idle' ? t('sess.idle') : ago(p.lastActive);
+      const claude = p.sessions || 0, codex = p.codex || 0, total = claude + codex;
+      // which tool it was used with, by its product name, when Codex is in the picture
+      const tools = codex ? (claude ? 'Claude · Codex' : 'Codex') : '';
       return h('div', 'sess ' + (p.status === 'off' ? 'idle proj-off' : p.status) + (p.pin !== Infinity ? ' proj-pin' : ''),
-        h('span', 'st'), h('span', 'tl claude', p.pin !== Infinity ? '★' : '✳'),
-        h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta', [state, p.sessions === 1 ? tp('1 session') : tpv('{n} sessions', { n: p.sessions })].join(' · '))),
+        h('span', 'st'), h('span', 'tl ' + (claude ? 'claude' : 'codex'), p.pin !== Infinity ? '★' : claude ? '✳' : '◎'),
+        h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta', [state, total === 1 ? tp('1 session') : tpv('{n} sessions', { n: total }), tools].filter(Boolean).join(' · '))),
         h('span', 'ds', p.status === 'off' ? '' : shortDur(Date.now() - p.lastActive)));
     }));
   };

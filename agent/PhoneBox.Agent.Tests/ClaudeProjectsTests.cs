@@ -64,4 +64,53 @@ public class ClaudeProjectsTests : IDisposable
 
     [Fact]
     public void NoProjectsFolderMeansNoProjects() => Assert.Empty(ClaudeProjects.Read(_dir));
+
+    private void Rollout(string sub, string day, string name, string payloadJson, DateTime written)
+    {
+        var dir = Path.Combine(_dir, "codex", sub, day);
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, $"rollout-{name}.jsonl");
+        File.WriteAllLines(path, [$$"""{"timestamp":"2026-12-10T12:00:00Z","type":"session_meta","payload":{{payloadJson}}}""",
+            """{"type":"event_msg","payload":{"type":"task_started"}}"""]);
+        File.SetLastWriteTimeUtc(path, written);
+    }
+
+    private static string Payload(string cwd, string extra = "") =>
+        $$"""{"id":"x","cwd":{{System.Text.Json.JsonSerializer.Serialize(cwd)}}{{extra}},"instructions":"{{new string('i', 200)}}"}""";
+
+    [Fact]
+    public void CodexProjectsAreListedAndMergedWithClaudeOnesByFolder()
+    {
+        var at = new DateTime(2026, 12, 9, 10, 0, 0, DateTimeKind.Utc);
+        Transcript("tp", "a", @"C:\Users\me\OneDrive - Triplepolo\TRIPLEPOLO", at);
+        Rollout("sessions", "2026/12/10", "a", Payload(@"C:\Users\me\OneDrive - Triplepolo\TRIPLEPOLO\"), at.AddDays(1));
+        Rollout("archived_sessions", "", "b", Payload(@"C:\Users\me\code\tienda"), at.AddHours(-2));
+        Rollout("sessions", "2026/12/09", "c", Payload(@"C:\Users\me\code\tienda"), at.AddHours(-1));
+
+        var list = ClaudeProjects.Read(_dir, Path.Combine(_dir, "codex"));
+
+        Assert.Equal(["TRIPLEPOLO", "tienda"], list.Select(p => p.Name));
+        Assert.Equal((1, 1), (list[0].Sessions, list[0].Codex));
+        Assert.Equal(new DateTimeOffset(at.AddDays(1)).ToUnixTimeMilliseconds(), list[0].LastActive);
+        Assert.Equal((0, 2), (list[1].Sessions, list[1].Codex));
+    }
+
+    [Fact]
+    public void CodexApprovalReviewsAndRolloutsWithoutAFolderAreLeftOut()
+    {
+        var at = new DateTime(2026, 12, 9, 10, 0, 0, DateTimeKind.Utc);
+        Rollout("sessions", "d", "review", Payload("/home/me/app", ""","thread_source":"guardian_review" """), at);
+        Rollout("sessions", "d", "guardian", Payload("/home/me/app", ""","source":{"subagent":{"other":"guardian"}}"""), at);
+        Rollout("sessions", "d", "nocwd", """{"id":"x"}""", at);
+
+        Assert.Empty(ClaudeProjects.Read(_dir, Path.Combine(_dir, "codex")));
+    }
+
+    [Fact]
+    public void ACodexFirstRecordCutOffAfterItsFolderStillNamesIt()
+    {
+        var head = System.Text.Encoding.UTF8.GetBytes("""{"timestamp":"t","type":"session_meta","payload":{"id":"x","cwd":"/home/me/app","instructions":"long""");
+        Assert.Equal("/home/me/app", ClaudeProjects.CodexCwd(head));
+        Assert.Null(ClaudeProjects.CodexCwd("not json"u8));
+    }
 }
