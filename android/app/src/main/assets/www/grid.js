@@ -10,6 +10,9 @@ export const PHONE_ROWS = 6;
 export const PHONE_ASPECT = 752 / 333;
 /** Android's tablet breakpoint (sw600dp). CSS pixels on the WebView match dp. */
 export const TABLET_MIN_PX = 600;
+/** An upright tablet window at least this wide (a tablet held upright) packs into 12 columns; narrower, into SPLIT_COLS. */
+export const UPRIGHT_TABLET_FULL_PX = 760;
+export const SPLIT_COLS = 8;
 /** Tallest grid a page can be saved as. Taller than this, the cells turn into strips. */
 export const MAX_ROWS = 18;
 /** .page padding in style.css: 14px each side, 10px top, 17px bottom. Safe areas are extra on notched phones. */
@@ -29,8 +32,10 @@ export function gridForViewport(width, height, { tabletRows = false } = {}) {
   const portrait = h > w * 1.05;
   const tablet = tabletRows && Math.min(w, h) >= TABLET_MIN_PX;
   // Upright: pack into columns that keep a cell about as wide as on a phone in landscape.
-  // A phone stays at 6; a tablet has room for the full 12, so two phone-width widgets sit side by side.
-  if (portrait) return { cols: tablet ? PHONE_COLS : 6, rows: PHONE_ROWS, tablet, portrait: true };
+  // A phone stays at 6; a tablet has room for the full 12, so two phone-width widgets sit side by side. A narrow
+  // upright window on a tablet (half of a landscape tablet in split screen, under UPRIGHT_TABLET_FULL_PX) gets 8:
+  // 12 columns there are too narrow for the widgets' text, and a tablet page's 2- and 4-wide widgets pair up on 8.
+  if (portrait) return { cols: tablet ? (w >= UPRIGHT_TABLET_FULL_PX ? PHONE_COLS : SPLIT_COLS) : 6, rows: PHONE_ROWS, tablet, portrait: true };
   if (!tablet) return { cols: PHONE_COLS, rows: PHONE_ROWS, tablet: false, portrait: false };
   const aspect = Math.max(1, w - PAD_X) / Math.max(1, h - PAD_Y);
   if (aspect >= PHONE_ASPECT * 0.92) return { cols: PHONE_COLS, rows: PHONE_ROWS, tablet: false, portrait: false };
@@ -76,7 +81,9 @@ export function portraitLayout(widgets, cols = 6) {
     const { w: ww, h: hh } = portraitSize(w, cols);
     search: for (let y = 0; y < 200; y++) for (let x = 0; x + ww <= cols; x++) if (free(x, y, ww, hh)) { take(x, y, ww, hh); pos.set(w, { x, y, w: ww, h: hh }); break search; }
   }
-  return { pos, rows: Math.max(12, occ.length) };
+  // At least the 6 × 12 upright page's area, so a short page keeps phone-sized cells; past that the packed rows share
+  // the height, so a page packed into 8 or 12 columns fills the screen instead of leaving its lower part empty.
+  return { pos, rows: Math.max(Math.round(72 / cols), occ.length) };
 }
 
 /** The grid of a page arranged for upright in the editor; the agent's Catalog.UprightCols / UprightRows match it. */

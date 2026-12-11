@@ -99,3 +99,31 @@ test('an upright place stays inside the 6 × 12 upright grid, and a widget witho
   ]);
   expect(r).toEqual([{ x: 0, y: 4, w: 6, h: 8 }, { x: 2, y: 9, w: 4, h: 3 }, { x: 0, y: 0, w: 6, h: 12 }, null, null, [6, 12]]);
 });
+
+test('half a landscape tablet in split screen packs into 8 columns and fills its height', async ({ page }) => {
+  const r = await grid(page, (g) => {
+    const on = { tabletRows: true };
+    // a 12 × 8 tablet Home: four stats and the music on top, then pairs of 4-wide cards
+    const home = [
+      ...[0, 2, 4, 6].map((x) => ({ id: `stat${x}`, x, y: 0, w: 2, h: 1 })),
+      { id: 'media', x: 8, y: 0, w: 4, h: 2 }, { id: 'clock', x: 0, y: 1, w: 4, h: 2 }, { id: 'html', x: 4, y: 1, w: 4, h: 2 },
+      { id: 'crypto', x: 8, y: 2, w: 4, h: 3 }, { id: 'sessions', x: 0, y: 3, w: 4, h: 3 }, { id: 'projects', x: 4, y: 3, w: 4, h: 5 },
+      { id: 'stocks', x: 8, y: 5, w: 4, h: 3 }, { id: 'duet', x: 0, y: 6, w: 4, h: 2 },
+    ];
+    const split = g.gridForViewport(679, 853, on);
+    const packed = g.portraitLayout(home, split.cols);
+    const cells = [...packed.pos.values()].reduce((n, p) => n + p.w * p.h, 0);
+    return { split, upright: g.gridForViewport(768, 1024, on), off: g.gridForViewport(679, 853),
+      rows: packed.rows, widths: [...packed.pos.values()].map((p) => p.w), placed: packed.pos.size, cells,
+      six: g.portraitLayout([{ x: 0, y: 0, w: 4, h: 2 }], 6).rows };
+  });
+  expect(r.split).toEqual({ cols: 8, rows: 6, tablet: true, portrait: true });
+  // a tablet held upright keeps its 12 columns, and without More rows on a tablet the 6 columns are as before
+  expect(r.upright.cols).toBe(12);
+  expect(r.off.cols).toBe(6);
+  expect(r.placed).toBe(12);
+  expect(r.widths).toEqual([2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4]); // every widget keeps its width
+  // the packed rows are the page: nothing is left empty below the last card
+  expect(r.rows).toBeLessThanOrEqual(Math.ceil(r.cells / 8) + 1);
+  expect(r.six).toBe(12); // a short page on 6 columns keeps the 6 × 12 upright page
+});
