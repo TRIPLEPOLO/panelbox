@@ -83,7 +83,7 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
                 start.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
                 beside.runOnUiThread {
                     if (beside.isFinishing || beside.isDestroyed) {
-                        start.removeFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT) // returns nothing: not chainable
+                        start.flags = start.flags and Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT.inv() // removeFlags needs API 26
                         runCatching { app.startActivity(start) } // runs later on the UI thread, outside the try below
                     } else runCatching { beside.startActivity(start) }.onFailure { runCatching { app.startActivity(start) } }
                 }
