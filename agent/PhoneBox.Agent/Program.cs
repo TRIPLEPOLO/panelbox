@@ -385,7 +385,7 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
     var hosts = Lan.Addresses();
     var fingerprint = Lan.Fingerprint(lanCert);
     var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
-    var apk = $"https://github.com/ersinkoc/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
+    var apk = $"https://github.com/{cfg.Get().Updates.Repo}/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
     return Results.Json(new
     {
         enabled = true,
@@ -511,6 +511,8 @@ app.MapPut("/api/settings", async (HttpRequest req, ConfigStore cfg, ControlDeck
         return Results.BadRequest(new { error = siteError });
     if (ComputerTimeConfig.Invalid(proposed?.ComputerTime) is { } timeError)
         return Results.BadRequest(new { error = timeError });
+    if (WindowsNotificationsConfig.Invalid(proposed?.WindowsNotifications) is { } notifyError)
+        return Results.BadRequest(new { error = notifyError });
     if (proposed?.Steam is { } steam)
     {
         steam.SteamId = string.IsNullOrWhiteSpace(steam.SteamId) ? null : steam.SteamId.Trim();
@@ -1612,6 +1614,18 @@ app.MapGet("/api/llamaswap", (LlamaSwapMonitor m) =>
     });
 });
 
+// Panel Box: every folder Claude Code has been used in on this computer (the AI sessions widget's "All Claude Code
+// projects" view). Names, conversation counts and last activity only; under /api/work, so the phone reaches it like the
+// sessions themselves (Lan.AllowedOverLan).
+app.MapGet("/api/work/projects", () => Results.Json(new { projects = ClaudeProjects.Snapshot() }));
+// Panel Box: new Windows notifications for the companion (off unless switched on in Settings): app name, title and text of
+// the ones after the panel's cursor, from the last few minutes, ignored apps left out. Under /api/work like the sessions.
+app.MapGet("/api/work/notifications", (long? after, ConfigStore cfg) =>
+    Results.Json(WindowsNotifications.Feed(cfg.Get().WindowsNotifications, after, DateTime.UtcNow)));
+// Panel Box: the Claude desktop app's projects and sessions with notifications still waiting in Windows' list (titles only,
+// with the Windows notifications setting). Under /api/work like the sessions.
+app.MapGet("/api/work/claude-app", (ConfigStore cfg) =>
+    Results.Json(WindowsNotifications.ClaudeAppFeed(cfg.Get().WindowsNotifications, DateTime.UtcNow)));
 app.MapGet("/api/work", (SessionMonitor s, GitHubMonitor gh, ConfigStore cfg) => Results.Json(WorkFeed.Build(s, gh, cfg.Get().WorkBuddy, WorkBuddyHook.InstalledCached())));
 
 app.MapGet("/api/proxy", (string? url, CancellationToken ct) => WidgetFeedProxy.FetchAsync(url, ct));

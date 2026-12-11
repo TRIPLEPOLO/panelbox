@@ -49,6 +49,7 @@ async function openWidget(page, { app = true, apps = APPS, options = {}, display
     window.Android = {
       phoneApps: () => (window.__ready ? JSON.stringify(window.__phoneApps) : 'null'),
       launchApp: (key, id) => { window.__launched.push(id); return true; },
+      launchAppBeside: (key, id) => { window.__launched.push(`beside:${id}`); return true; },
       haptic() {},
     };
   }, { app, apps, options, display, w, h, ready });
@@ -134,6 +135,33 @@ test('"Apps to show" keeps only the named apps, by any part of the name and with
   await expect(widget.locator('.ap-count')).toHaveText('2/4');
   await widget.locator('[title="Xiaomi Home"]').click();
   await expect.poll(() => page.evaluate(() => window.__launched)).toEqual(['com.xiaomi.smarthome']);
+});
+
+test('with one app chosen, its tile fills the widget as a big button and opens it', async ({ page }) => {
+  const apps = [{ id: 'com.anthropic.duet', name: 'Claude Duet', iconVersion: '1' }, ...APPS];
+  const widget = await openWidget(page, { apps, w: 8, h: 6, options: { only: 'Duet', search: false } });
+  await expect(widget).toHaveClass(/(^|\s)ap-single(\s|$)/);
+  await expect(widget.locator('.ap-name')).toHaveText(['Claude Duet']);
+  const [grid, tile, icon] = await Promise.all(['.ap-grid', '.ap-tile', '.ap-ico']
+    .map((sel) => widget.locator(sel).first().boundingBox()));
+  expect(tile.width).toBeGreaterThan(grid.width * 0.9);
+  expect(tile.height).toBeGreaterThan(grid.height * 0.9);
+  expect(icon.width).toBeGreaterThan(80);
+  await widget.locator('.ap-tile').click();
+  await expect.poll(() => page.evaluate(() => window.__launched)).toEqual(['com.anthropic.duet']);
+});
+
+test('"Open beside the panel" asks the phone for split screen; without it the app opens as usual', async ({ page }) => {
+  const widget = await openWidget(page, { options: { beside: true } });
+  await widget.locator('[title="Firefox"]').click();
+  await expect.poll(() => page.evaluate(() => window.__launched)).toEqual(['beside:org.mozilla.firefox']);
+});
+
+test('with several apps the tiles keep their usual size', async ({ page }) => {
+  const widget = await openWidget(page);
+  await expect(widget.locator('.ap-name')).toHaveText(['Calendar', 'Firefox']);
+  await expect(widget).not.toHaveClass(/(^|\s)ap-single(\s|$)/);
+  expect((await widget.locator('.ap-ico').first().boundingBox()).width).toBeLessThan(50);
 });
 
 test('"Apps to show" matching nothing says no apps were found', async ({ page }) => {

@@ -312,6 +312,13 @@ public class ConfigTests
     }
 
     [Fact]
+    public void TheNightScreenFollowsTheRoomLightOnlyWhenAsked()
+    {
+        Assert.False(Load("{}").Night.FollowLight);
+        Assert.True(Load("""{ "night": { "followLight": true } }""").Night.FollowLight);
+    }
+
+    [Fact]
     public void HandEditedFlashlightValuesOfTheWrongTypeKeepTheRestOfTheFile()
     {
         var c = Load("""{ "night": { "torch": 42, "torchMin": null, "start": "01:00" }, "lan": { "port": 9000 } }""");

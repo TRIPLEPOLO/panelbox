@@ -63,7 +63,7 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
      * Start [pkg]'s launcher activity, if [pkg] is a launcher app on the phone now. The page gives a package name only,
      * never an intent or a component: the activity comes from a fresh query of that package's launcher entries.
      */
-    fun launch(pkg: String): Boolean {
+    fun launch(pkg: String, beside: android.app.Activity? = null): Boolean {
         if (!PhoneAppRules.isPackageName(pkg) || pkg == app.packageName) return false
         return try {
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(pkg)
@@ -73,8 +73,21 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
             val activity = PhoneAppRules.launchActivity(pkg, app.packageName, entries) ?: return false
             // The application context, which is safe off the main thread, starts the app in a task of its own, as a
             // launcher does; a second tap brings that task forward instead of stacking another copy on the panel.
-            app.startActivity(Intent.makeMainActivity(ComponentName(pkg, activity))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
+            val start = Intent.makeMainActivity(ComponentName(pkg, activity))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            // "Open beside the panel": from the panel's own activity, Android 7+ puts the app next to it when the
+            // panel is in split screen, and on large screens (Android 12L+) splits a full-screen panel to do so.
+            // Elsewhere the flag is ignored and the app opens as usual.
+            // An activity is started on its own main thread: the bridge call comes on a WebView thread.
+            if (beside != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                start.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+                beside.runOnUiThread {
+                    if (beside.isFinishing || beside.isDestroyed) {
+                        start.flags = start.flags and Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT.inv() // removeFlags needs API 26
+                        runCatching { app.startActivity(start) } // runs later on the UI thread, outside the try below
+                    } else runCatching { beside.startActivity(start) }.onFailure { runCatching { app.startActivity(start) } }
+                }
+            } else app.startActivity(start)
             true
         } catch (_: Exception) { false }
     }

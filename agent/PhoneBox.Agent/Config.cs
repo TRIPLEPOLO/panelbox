@@ -115,6 +115,8 @@ public sealed class AgentConfig
     public TrelloConfig Trello { get; set; } = new();
     /// <summary>Time per app, recorded on this computer for the Computer time widget (Windows; off by default). The phone cannot change it and gets only the totals its widget shows.</summary>
     public ComputerTimeConfig ComputerTime { get; set; } = new();
+    /// <summary>Panel Box: new Windows notifications (app, title and text) for the panel's companion (Windows; off by default). Ignored apps never leave the PC.</summary>
+    public WindowsNotificationsConfig WindowsNotifications { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
     public PhoneMicConfig PhoneMic { get; set; } = new();
 
@@ -312,6 +314,11 @@ public sealed class NightConfig
     public string Start { get; set; } = "00:30";
     public string End { get; set; } = "07:30";
     public double Brightness { get; set; } = 0.02;
+    /// <summary>
+    /// With a light sensor, the night screen (and AOD) follows the room: <see cref="Brightness"/> in the dark, brighter
+    /// and with lighter text in a lit room, so it can be read by day without dazzling at night.
+    /// </summary>
+    public bool FollowLight { get; set; }
     /// <summary>
     /// A flashlight icon on the night screen (#369): off, flash (the phone's camera flash, or the white screen when it
     /// has none) or screen (white at full brightness).
@@ -514,9 +521,12 @@ public sealed class LanConfig
 
 public sealed class UpdateConfig
 {
-    /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place).</summary>
-    public bool Auto { get; set; } = true;
-    public string Repo { get; set; } = "ersinkoc/phonebox";
+    /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place). Off in Panel Box: every
+    /// update is reviewed for security before it is installed.</summary>
+    public bool Auto { get; set; }
+    /// <summary>Panel Box takes releases only from its own repository, never straight from upstream PhoneBox.</summary>
+    public const string DefaultRepo = "TRIPLEPOLO/panelbox";
+    public string Repo { get; set; } = DefaultRepo;
 }
 
 public sealed class ClaudeConfig
@@ -1460,7 +1470,7 @@ public sealed partial class ConfigStore(string path)
         c.Vibe.TimeoutSec = Math.Clamp(c.Vibe.TimeoutSec, 10, 3600);
         c.OpenCode.AlwaysCountdownSec = Math.Clamp(c.OpenCode.AlwaysCountdownSec, 0, 60);
         c.WorkBuddy.AlwaysCountdownSec = Math.Clamp(c.WorkBuddy.AlwaysCountdownSec, 0, 60);
-        if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = "ersinkoc/phonebox";
+        if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = UpdateConfig.DefaultRepo;
         c.Lan.Port = Math.Clamp(c.Lan.Port, 1024, 65535);
         if (string.IsNullOrWhiteSpace(c.Lan.Token)) c.Lan.Token = NewToken();
         if (string.IsNullOrWhiteSpace(c.Lan.WebhookToken)) c.Lan.WebhookToken = NewToken();
@@ -1563,6 +1573,7 @@ public sealed partial class ConfigStore(string path)
         c.Websites = WebsiteConfig.Normalized(c.Websites);
         c.Trello = TrelloConfig.Normalized(c.Trello);
         c.ComputerTime = ComputerTimeConfig.Normalized(c.ComputerTime);
+        c.WindowsNotifications = WindowsNotificationsConfig.Normalized(c.WindowsNotifications);
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
         if (!ScrcpyAudio.MicSources.Contains(mic.Source)) mic.Source = "mic-camcorder";

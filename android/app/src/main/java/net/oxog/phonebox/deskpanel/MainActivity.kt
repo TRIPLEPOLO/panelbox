@@ -1447,6 +1447,10 @@ class MainActivity : Activity(), SensorEventListener {
         @JavascriptInterface
         fun launchApp(key: String, pkg: String): Boolean = ok(key) && livePhoneApps()?.launch(pkg) == true
 
+        /** Like [launchApp], next to the panel in split screen where Android allows it (Apps widget, "Open beside the panel"). */
+        @JavascriptInterface
+        fun launchAppBeside(key: String, pkg: String): Boolean = ok(key) && livePhoneApps()?.launch(pkg, this@MainActivity) == true
+
         /**
          * The status line's update notice on a phone not on USB (#1274): gets the newer app from the agent and hands it
          * to Android's installer, which asks the user. Takes nothing from the page; states arrive through

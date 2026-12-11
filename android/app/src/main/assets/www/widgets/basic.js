@@ -964,9 +964,72 @@ W.quotas = {
 
 W.codexbar = W.quotas;
 
+// ---------------------------------------------------------------- Panel Box: every Claude Code project
+// The AI sessions widget with "Show" set to "All Claude Code projects": each folder Claude Code has been used in on the
+// computer (GET /api/work/projects: its name, how many conversations and when it was last active), with the state of
+// its open sessions from the work frame. Projects named in "pinned" come first, in that order.
+const PROJECT_ORDER = { waiting: 0, busy: 1, idle: 2, off: 3 };
+function claudeProjectsView(box, o) {
+  const pinned = String(o.pinned ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const sum = h('span', 'w-sum');
+  const list = h('div', 's-list s-rows', h('div', 'empty', t('sess.waitingData')));
+  // the heading names Codex too once one of the projects has Codex sessions (product names, the same in every language)
+  const label = h('span', 's-label', tp('Claude Code projects'));
+  box.append(h('div', 'w-head', label, sum), list);
+  box.style.setProperty('--c', '#d97757');
+  let data = null, failed = false, lastKey = '';
+  // Panel Box: the Claude app's projects with notifications still waiting in Windows' list (titles only; needs Settings ›
+  // Windows notifications), shown above the folders
+  let app = null;
+  const load = () => api('/work/projects', 'GET', 8000).then((r) => { data = r; failed = false; }, () => { failed = true; return false; });
+  const loadApp = every(30_000, () => api('/work/claude-app', 'GET', 8000).then((r) => { app = r?.enabled && !r.error ? r.items || [] : null; return true; }, () => false), 15_000);
+  const render = () => {
+    const live = (D.work?.sessions || []).filter((s) => s.tool === 'claude' || s.tool === 'codex');
+    const projects = (data?.projects || []).map((p) => {
+      const mine = live.filter((s) => String(s.project || '').toLowerCase() === String(p.name).toLowerCase());
+      const status = mine.some((s) => s.status === 'waiting') ? 'waiting'
+        : mine.some((s) => s.status === 'busy' || s.status === 'shell') ? 'busy' : mine.length ? 'idle' : 'off';
+      const pin = pinned.indexOf(String(p.name).toLowerCase());
+      return { ...p, status, pin: pin < 0 ? Infinity : pin };
+    }).sort((a, b) => a.pin - b.pin || PROJECT_ORDER[a.status] - PROJECT_ORDER[b.status] || b.lastActive - a.lastActive);
+    const key = JSON.stringify([projects, app, failed, Math.floor(Date.now() / 60_000)]);
+    if (key === lastKey) return;
+    lastKey = key;
+    if (!data) { list.replaceChildren(h('div', 'empty', t(failed ? 'w.unavailable' : 'w.loading'))); return; }
+    label.textContent = projects.some((p) => p.codex > 0) ? 'Claude Code · Codex' : tp('Claude Code projects');
+    const busy = projects.filter((p) => p.status === 'busy').length, waiting = projects.filter((p) => p.status === 'waiting').length;
+    sum.textContent = [busy ? tpv('{n} working', { n: busy }) : '', waiting ? tpv('{n} waiting', { n: waiting }) : ''].filter(Boolean).join(' · ');
+    // newest first; one that wrote in the last two hours reads as waiting for you
+    const appRows = (app || []).map((a) => {
+      const fresh = Date.now() - a.lastAt < 2 * 3_600_000;
+      return h('div', 'sess ' + (fresh ? 'waiting' : 'idle') + ' proj-app',
+        h('span', 'st'), h('span', 'tl claude', a.kind === 'session' ? '✳' : '◉'),
+        h('span', 'sess-main', h('span', 'nm', a.name), h('span', 'sess-meta', [tpv('{n} waiting', { n: a.pending }), ago(a.lastAt)].join(' · '))),
+        h('span', 'ds proj-badge', String(a.pending)));
+    });
+    // product names, the same in every language
+    const [appName, codeName] = ['Claude', 'Claude Code'];
+    const appPart = appRows.length ? [h('div', 'proj-sep', appName), ...appRows, h('div', 'proj-sep', codeName)] : [];
+    if (!projects.length) { list.replaceChildren(...appPart, h('div', 'empty', tp('No Claude Code projects on this computer'))); return; }
+    list.replaceChildren(...appPart, ...projects.map((p) => {
+      const state = p.status === 'busy' ? t('sess.working') : p.status === 'waiting' ? t('sess.waiting') : p.status === 'idle' ? t('sess.idle') : ago(p.lastActive);
+      const claude = p.sessions || 0, codex = p.codex || 0, total = claude + codex;
+      // which tool it was used with, by its product name, when Codex is in the picture
+      const tools = codex ? (claude ? 'Claude · Codex' : 'Codex') : '';
+      return h('div', 'sess ' + (p.status === 'off' ? 'idle proj-off' : p.status) + (p.pin !== Infinity ? ' proj-pin' : ''),
+        h('span', 'st'), h('span', 'tl ' + (claude ? 'claude' : 'codex'), p.pin !== Infinity ? '★' : claude ? '✳' : '◎'),
+        h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta', [state, total === 1 ? tp('1 session') : tpv('{n} sessions', { n: total }), tools].filter(Boolean).join(' · '))),
+        h('span', 'ds', p.status === 'off' ? '' : shortDur(Date.now() - p.lastActive)));
+    }));
+  };
+  const tick = every(60_000, async () => { const ok = await load(); render(); return ok; }, 15_000);
+  return { update: () => { tick(); loadApp(); render(); } };
+}
+
 W.sessions = {
   needs: ['work', 'tick'],
   create(box, { o }) {
+    if (o.show === 'projects') return claudeProjectsView(box, o);
     // The WorkBuddy light lives in this widget's own header and only exists while WorkBuddy sessions and task
     // progress are both shared. A grey dot would say "nothing to report", not "this is turned off".
     // Nothing is judged before the first work frame, so the dot is hidden until one arrives: a green dot on a phone
@@ -982,6 +1045,12 @@ W.sessions = {
     const list = h('div', 's-list' + (o.layout === 'list' ? ' s-rows' : ''), h('div', 'empty', t('sess.waitingData')));
     box.append(head, list);
     box.style.setProperty('--c', '#d97757');
+    // Panel Box: with "Also show projects used in the last N days", the Claude Code (and Codex) projects used in that time
+    // that have no open session follow the open ones, dimmed, with when they were last used (from /api/work/projects)
+    const recentDays = Math.max(0, Math.min(30, Number(o.recentDays) || 0));
+    let recent = null;
+    const loadRecent = recentDays ? every(60_000, () => api('/work/projects', 'GET', 8000)
+      .then((r) => { recent = r?.projects || []; return true; }, () => false), 15_000) : null;
     const tokens = (n) => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
     const statusText = (s) => s.status === 'busy' ? t('sess.working') : s.status === 'waiting' ? t('sess.waiting') : s.status === 'shell' ? t('sess.shell') : s.status === 'completed' ? t('sess.completed') : s.status === 'failed' ? t('sess.failed') : s.status === 'stopped' ? t('sess.stopped') : s.status === 'unknown' ? tp('unknown') : s.outcome === 'completed' ? t('sess.completed') : s.outcome === 'failed' ? t('sess.failed') : s.outcome === 'aborted' ? t('sess.aborted') : t('sess.idle');
     // The tool each session comes from: one glyph in the list, a glyph and a name in the details panel.
@@ -1292,8 +1361,19 @@ W.sessions = {
           row.type = 'button';
           row.addEventListener('click', () => openDetails(s));
           return row;
-        }) : [h('div', 'empty', t('w.noAiSessions'))];
-        list.replaceChildren(...rows);
+        }) : [];
+        loadRecent?.();
+        const openProjects = new Set(sessions.map((s) => String(s.project || '').toLowerCase()));
+        const since = Date.now() - recentDays * 86_400_000;
+        for (const p of (recent || []).filter((p) => p.lastActive >= since && !openProjects.has(String(p.name).toLowerCase()))) {
+          const total = (p.sessions || 0) + (p.codex || 0);
+          rows.push(h('div', 'sess idle proj-off',
+            h('span', 'st'), h('span', 'tl ' + (p.sessions ? 'claude' : 'codex'), p.sessions ? '✳' : '◎'),
+            h('span', 'sess-main', h('span', 'nm', p.name), h('span', 'sess-meta',
+              [ago(p.lastActive), total === 1 ? tp('1 session') : tpv('{n} sessions', { n: total })].join(' · '))),
+            h('span', 'ds', '')));
+        }
+        list.replaceChildren(...(rows.length ? rows : [h('div', 'empty', t('w.noAiSessions'))]));
       },
     };
   },
