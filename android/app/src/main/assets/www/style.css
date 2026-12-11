@@ -1880,6 +1880,12 @@ html.beat-4 .obs-pill.on .obs-led { box-shadow: 0 0 34px rgba(239, 68, 68, .9); 
    query can be cleared), then without the title */
 @container (max-height: 160px) { .w-phoneapps:not(.has-query) .ap-search { display: none; } }
 @container (max-height: 120px) { .w-phoneapps .w-title { display: none; } .w-phoneapps .ap-grid { grid-auto-rows: 76px; } }
+/* a single app (Apps to show names one): the tile is a big button that fills the widget */
+.w-phoneapps.ap-single .ap-grid { grid-template-columns: 1fr; grid-auto-rows: 1fr; align-content: stretch; }
+.w-phoneapps.ap-single .ap-tile { gap: 12px; border-radius: 18px; background: rgba(167, 139, 250, .08); border-color: rgba(167, 139, 250, .18); }
+.w-phoneapps.ap-single .ap-ico { width: 44px; height: 44px; width: min(120px, 45cqmin); height: min(120px, 45cqmin); }
+.w-phoneapps.ap-single .ap-letter { font-size: 48px; border-radius: 24px; }
+.w-phoneapps.ap-single .ap-name { font-size: 18px; font-weight: 600; color: var(--text); }
 .w-docker { padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
 .w-docker .w-title { color: #38bdf8; }
 .dk-count { color: var(--muted); font-weight: 600; }

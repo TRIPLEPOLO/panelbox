@@ -154,6 +154,8 @@ W.phoneapps = {
       next.forEach((v, k) => tiles.set(k, v));
       if (armed && !tiles.has(armed)) { clearTimeout(armTimer); armed = null; }
       grid.replaceChildren(...[...tiles.values()].map((e) => e.el));
+      // one app (a launcher for a single app, "Apps to show"): its tile fills the widget as a big button (style.css)
+      box.classList.toggle('ap-single', tiles.size === 1);
       // after the tiles are in the grid: without an observer an icon (or its letter) goes in at once and needs its tile
       for (const el of added) if (seen) seen.observe(el); else loadIcon(el);
       shown = '';
