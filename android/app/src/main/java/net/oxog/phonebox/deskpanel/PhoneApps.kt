@@ -82,8 +82,10 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
             if (beside != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 start.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
                 beside.runOnUiThread {
-                    if (beside.isFinishing || beside.isDestroyed) app.startActivity(start.removeFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT))
-                    else runCatching { beside.startActivity(start) }.onFailure { runCatching { app.startActivity(start) } }
+                    if (beside.isFinishing || beside.isDestroyed) {
+                        start.removeFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT) // returns nothing: not chainable
+                        runCatching { app.startActivity(start) } // runs later on the UI thread, outside the try below
+                    } else runCatching { beside.startActivity(start) }.onFailure { runCatching { app.startActivity(start) } }
                 }
             } else app.startActivity(start)
             true
