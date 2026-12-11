@@ -49,6 +49,7 @@ async function openWidget(page, { app = true, apps = APPS, options = {}, display
     window.Android = {
       phoneApps: () => (window.__ready ? JSON.stringify(window.__phoneApps) : 'null'),
       launchApp: (key, id) => { window.__launched.push(id); return true; },
+      launchAppBeside: (key, id) => { window.__launched.push(`beside:${id}`); return true; },
       haptic() {},
     };
   }, { app, apps, options, display, w, h, ready });
@@ -148,6 +149,12 @@ test('with one app chosen, its tile fills the widget as a big button and opens i
   expect(icon.width).toBeGreaterThan(80);
   await widget.locator('.ap-tile').click();
   await expect.poll(() => page.evaluate(() => window.__launched)).toEqual(['com.anthropic.duet']);
+});
+
+test('"Open beside the panel" asks the phone for split screen; without it the app opens as usual', async ({ page }) => {
+  const widget = await openWidget(page, { options: { beside: true } });
+  await widget.locator('[title="Firefox"]').click();
+  await expect.poll(() => page.evaluate(() => window.__launched)).toEqual(['beside:org.mozilla.firefox']);
 });
 
 test('with several apps the tiles keep their usual size', async ({ page }) => {
