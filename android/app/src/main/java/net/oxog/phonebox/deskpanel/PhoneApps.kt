@@ -78,8 +78,13 @@ class PhoneApps(context: Context, private val onChange: () -> Unit) {
             // "Open beside the panel": from the panel's own activity, Android 7+ puts the app next to it when the
             // panel is in split screen, and on large screens (Android 12L+) splits a full-screen panel to do so.
             // Elsewhere the flag is ignored and the app opens as usual.
+            // An activity is started on its own main thread: the bridge call comes on a WebView thread.
             if (beside != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                beside.startActivity(start.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT))
+                start.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+                beside.runOnUiThread {
+                    if (beside.isFinishing || beside.isDestroyed) app.startActivity(start.removeFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT))
+                    else runCatching { beside.startActivity(start) }.onFailure { runCatching { app.startActivity(start) } }
+                }
             } else app.startActivity(start)
             true
         } catch (_: Exception) { false }
